@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Nov 11, 2025 at 02:17 PM
+-- Generation Time: Nov 16, 2025 at 03:18 PM
 -- Server version: 9.1.0
 -- PHP Version: 8.3.14
 
@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS `demographics` (
   `PREVIOUS_RESIDENCE` varchar(500) NOT NULL,
   `RESIDED_SINCE` date NOT NULL,
   `RESIDENT_TYPE` varchar(100) NOT NULL,
+  `PUROK` varchar(200) NOT NULL,
   PRIMARY KEY (`ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -189,22 +190,29 @@ DROP TABLE IF EXISTS `household_members`;
 CREATE TABLE IF NOT EXISTS `household_members` (
   `ID` bigint NOT NULL AUTO_INCREMENT,
   `IDENTIFICATION_ID` bigint NOT NULL,
-  `RELATIONSHIP_TO_HEAD` varchar(100) NOT NULL,
+  `RELATIONSHIP_TO_HEAD` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `NAME` varchar(100) NOT NULL,
   `SEX` char(1) NOT NULL,
   `BIRTHDATE` date NOT NULL,
   `AGE` tinyint NOT NULL,
   `BIRTHPLACE` varchar(100) NOT NULL,
   `NATIONALITY` varchar(100) NOT NULL,
-  `ETHNICITY` varchar(100) NOT NULL,
-  `RELIGION` varchar(100) NOT NULL,
+  `ETHNICITY` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `RELIGION` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `MARITAL-STATUS` varchar(50) NOT NULL,
-  `HIGHEST_ATTAINED_EDUCATION` varchar(100) NOT NULL,
-  `IS_ENROLLED` tinyint(1) NOT NULL,
-  `SCHOOL_LEVEL` varchar(100) NOT NULL,
-  `SCHOOL_ADDRESS` varchar(100) NOT NULL,
+  `HIGHEST_ATTAINED_EDUCATION` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `IS_ENROLLED` tinyint(1) DEFAULT NULL,
+  `SCHOOL_LEVEL` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `SCHOOL_ADDRESS` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `household_members`
+--
+
+INSERT INTO `household_members` (`ID`, `IDENTIFICATION_ID`, `RELATIONSHIP_TO_HEAD`, `NAME`, `SEX`, `BIRTHDATE`, `AGE`, `BIRTHPLACE`, `NATIONALITY`, `ETHNICITY`, `RELIGION`, `MARITAL-STATUS`, `HIGHEST_ATTAINED_EDUCATION`, `IS_ENROLLED`, `SCHOOL_LEVEL`, `SCHOOL_ADDRESS`) VALUES
+(1, 1, NULL, 'Argus Mercado Palomiano N/A', 'M', '2025-11-08', 0, 'Carangian, Tarlac, Tarlac', 'Filipino', NULL, NULL, 'Single', NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 

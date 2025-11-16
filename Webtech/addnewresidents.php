@@ -1,85 +1,102 @@
 <?php
-include 'db_connect.php';
+// Database connection
+$servername = "127.0.0.1";
+$username = "root";
+$password = "";
+$dbname = "happyhallow";
+$conn = mysqli_connect($servername, $username, $password, $dbname, 3306);
+mysqli_set_charset($conn, 'utf8mb4');
+if (!$conn) die("Connection failed: " . mysqli_connect_error());
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  // Collect fields from the form
+  $firstName   = $conn->real_escape_string($_POST['firstName']);
+  $middleName  = $conn->real_escape_string($_POST['middleName'] ?? '');
+  $lastName    = $conn->real_escape_string($_POST['lastName']);
+  $suffix      = $conn->real_escape_string($_POST['suffix'] ?? '');
+  $province    = $conn->real_escape_string($_POST['province']);
+  $city        = $conn->real_escape_string($_POST['city']);
+  $barangay    = $conn->real_escape_string($_POST['barangay']);
 
-    // Collect fields from the form
-    $firstName   = $conn->real_escape_string($_POST['firstName']);
-    $middleName  = $conn->real_escape_string($_POST['middleName'] ?? '');
-    $lastName    = $conn->real_escape_string($_POST['lastName']);
-    $suffix      = $conn->real_escape_string($_POST['suffix'] ?? '');
-    $province    = $conn->real_escape_string($_POST['province']);
-    $city        = $conn->real_escape_string($_POST['city']);
-    $barangay    = $conn->real_escape_string($_POST['barangay']);
+  $gender      = $conn->real_escape_string($_POST['gender']);
+  $civilStatus = $conn->real_escape_string($_POST['civilStatus']);
+  $birthDate   = $conn->real_escape_string($_POST['birthDate']);
+  $citizenship = $conn->real_escape_string($_POST['citizenship']);
 
-    $gender      = $_POST['gender'];
-    $civilStatus = $_POST['civilStatus'];
-    $birthDate   = $_POST['birthDate'];
-    $citizenship = $conn->real_escape_string($_POST['citizenship']);
+  // Create full name for NAME column
+  $fullName = trim("$firstName $middleName $lastName $suffix");
 
-    // Create full name for NAME column
-    $fullName = trim("$firstName $middleName $lastName $suffix");
+  // Calculate age
+  $age = '';
+  if (!empty($birthDate)) {
+    $age = date_diff(date_create($birthDate), date_create('today'))->y;
+  }
 
-    // Calculate age
-    $age = '';
-    if (!empty($birthDate)) {
-        $age = date_diff(date_create($birthDate), date_create('today'))->y;
+  // Fields not in the form → set to NULL
+  $relationshipToHead = NULL;
+  $birthPlace = "$barangay, $city, $province";  // Best possible match
+  $ethnicity = NULL;
+  $religion = NULL;
+  $highestEducation = NULL;
+  $isEnrolled = NULL;
+  $schoolLevel = NULL;
+  $schoolAddress = NULL;
+
+  // Generate a manual numerical IDENTIFICATION_ID (next available)
+  $identification_id = 1;
+  $res = $conn->query("SELECT MAX(ID) as max_id FROM identification");
+  if ($res) {
+    $row = $res->fetch_assoc();
+    if ($row && $row['max_id'] !== null) {
+      $identification_id = (int)$row['max_id'] + 1;
     }
+    $res->free();
+  }
 
-    // Fields not in the form → set to NULL
-    $relationshipToHead = NULL;
-    $birthPlace = "$barangay, $city, $province";  // Best possible match
-    $ethnicity = NULL;
-    $religion = NULL;
-    $highestEducation = NULL;
-    $isEnrolled = NULL;
-    $schoolLevel = NULL;
-    $schoolAddress = NULL;
+  // Insert into household_members table
+  $sql = "
+    INSERT INTO household_members
+    (
+      IDENTIFICATION_ID,
+      RELATIONSHIP_TO_HEAD,
+      NAME,
+      SEX,
+      BIRTHDATE,
+      AGE,
+      BIRTHPLACE,
+      NATIONALITY,
+      ETHNICITY,
+      RELIGION,
+      `MARITAL-STATUS`,
+      HIGHEST_ATTAINED_EDUCATION,
+      IS_ENROLLED,
+      SCHOOL_LEVEL,
+      SCHOOL_ADDRESS
+    )
+    VALUES (
+      $identification_id,
+      NULL,
+      '$fullName',
+      '$gender',
+      '$birthDate',
+      '$age',
+      '$birthPlace',
+      '$citizenship',
+      NULL,
+      NULL,
+      '$civilStatus',
+      NULL,
+      NULL,
+      NULL,
+      NULL
+    )
+  ";
 
-    // Insert into household_members table
-    $sql = "
-        INSERT INTO household_members
-        (
-            IDENTIFICATION_ID,
-            RELATIONSHIP_TO_HEAD,
-            NAME,
-            SEX,
-            BIRTHDATE,
-            AGE,
-            BIRTHPLACE,
-            NATIONALITY,
-            ETHNICITY,
-            RELIGION,
-            `MARITAL-STATUS`,  -- 
-            HIGHEST_ATTAINED_EDUCATION,
-            IS_ENROLLED,
-            SCHOOL_LEVEL,
-            SCHOOL_ADDRESS
-        )
-        VALUES (
-            NULL,               -- Assuming ID is auto-generated
-            NULL,               -- Assuming no relationship to head provided
-            '$fullName',
-            '$gender',
-            '$birthDate',
-            '$age',
-            '$birthPlace',
-            '$citizenship',
-            NULL,
-            NULL,
-            '$civilStatus',     -- Adjusted column name to match `MARITAL_STATUS`
-            NULL,
-            NULL,
-            NULL,
-            NULL
-        )
-    ";
-
-    if ($conn->query($sql) === TRUE) {
-        $success = "Resident added successfully!";
-    } else {
-        $error = "Error inserting data: " . $conn->error;
-    }
+  if ($conn->query($sql) === TRUE) {
+    $success = "Resident added successfully!";
+  } else {
+    $error = "Error inserting data: " . $conn->error;
+  }
 }
 ?>
 
@@ -225,7 +242,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
    <div class="button-group">
     <button type="button" id="backBtn2" class="btn secondary">Back</button>
-    <button type="button" id="nextBtn2" class="btn">Next</button>
+  <button type="submit" id="nextBtn2" class="btn">Next</button>
   </div>
 
 </div>
@@ -308,6 +325,30 @@ document.getElementById("backBtn2").onclick = function () {
   document.getElementById("page1").style.display = "block";
 };
 
+// PAGE 2 NEXT: Show modal
+document.getElementById("nextBtn2").onclick = function () {
+  // Simple modal
+  const modal = document.createElement("div");
+  modal.style.position = "fixed";
+  modal.style.top = "0";
+  modal.style.left = "0";
+  modal.style.width = "100vw";
+  modal.style.height = "100vh";
+  modal.style.background = "rgba(0,0,0,0.5)";
+  modal.style.display = "flex";
+  modal.style.alignItems = "center";
+  modal.style.justifyContent = "center";
+  modal.innerHTML = `<div style='background:#fff;padding:2em 3em;border-radius:8px;text-align:center;'>
+    <h2>Data Submitted!</h2>
+    <p>Your resident data has been submitted.</p>
+    <button id='closeModalBtn' style='margin-top:1em;padding:0.5em 2em;'>OK</button>
+  </div>`;
+  document.body.appendChild(modal);
+  document.getElementById("closeModalBtn").onclick = function () {
+    document.body.removeChild(modal);
+    // Optionally, redirect or reset form here
+  };
+};
 
 // Show page 1 at start
 showPage(0);
